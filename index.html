@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Self-Made Pizza Machine</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #fce5cd; padding: 20px; }
+        h1 { color: #d35400; }
+        label, button { display: block; margin-top: 10px; }
+        input[type="number"] { width: 50px; }
+        .result { margin-top: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<h1>Welcome to the Self-Made Pizza Machine!</h1>
+
+<!-- Pizza Size -->
+<label for="size">Choose your pizza size:</label>
+<select id="size">
+    <option value="">--Select Size--</option>
+    <option value="S">Small ($12)</option>
+    <option value="M">Medium ($24)</option>
+    <option value="L">Large ($36)</option>
+</select>
+
+<!-- Number of Toppings -->
+<label for="toppings">How many toppings? ($2 each)</label>
+<input type="number" id="toppings" value="0" min="0">
+
+<!-- List toppings names -->
+<div id="toppingNamesContainer" style="display:none;">
+    <label>Enter topping names:</label>
+    <div id="toppingInputs"></div>
+</div>
+
+<button id="orderBtn">Calculate Total</button>
+
+<div class="result" id="result"></div>
+
+<script>
+const sizePrices = { 'S': 12, 'M': 24, 'L': 36 };
+const toppingPrice = 2;
+const taxRate = 0.1;
+
+const sizeSelect = document.getElementById('size');
+const toppingsInput = document.getElementById('toppings');
+const toppingNamesContainer = document.getElementById('toppingNamesContainer');
+const toppingInputsDiv = document.getElementById('toppingInputs');
+const resultDiv = document.getElementById('result');
+
+toppingsInput.addEventListener('input', () => {
+    const num = parseInt(toppingsInput.value) || 0;
+    toppingInputsDiv.innerHTML = '';
+    if (num > 0) {
+        toppingNamesContainer.style.display = 'block';
+        for (let i = 0; i < num; i++) {
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.placeholder = `Topping #${i + 1}`;
+            toppingInputsDiv.appendChild(input);
+        }
+    } else {
+        toppingNamesContainer.style.display = 'none';
+    }
+});
+
+document.getElementById('orderBtn').addEventListener('click', () => {
+    const size = sizeSelect.value;
+    if (!size) {
+        alert('Please select a pizza size.');
+        return;
+    }
+
+    let bill = sizePrices[size];
+    const numToppings = parseInt(toppingsInput.value) || 0;
+    bill += numToppings * toppingPrice;
+
+    // Get topping names
+    let toppingNames = [];
+    if (numToppings > 0) {
+        const inputs = toppingInputsDiv.querySelectorAll('input');
+        inputs.forEach(input => {
+            if (input.value.trim() !== '') toppingNames.push(input.value.trim());
+        });
+    }
+
+    // Add tax
+    bill += bill * taxRate;
+
+    // Show result
+    let message = `Your total bill including tax is $${bill.toFixed(2)}.`;
+    if (toppingNames.length > 0) {
+        message += `<br>You added these toppings: ${toppingNames.join(', ')}.`;
+    }
+    resultDiv.innerHTML = message;
+});
+</script>
+
+</body>
+</html>
